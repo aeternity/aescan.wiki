@@ -7,10 +7,12 @@ code than fewer lines of code on one place.
 - **Postcss** https://postcss.org/
 - **BEM** https://en.bem.info/methodology/
 - **ITCSS** https://www.xfive.co/blog/itcss-scalable-maintainable-css-architecture/
+- **Pinia store** https://pinia.vuejs.org/
+- **Composition API** https://vuejs.org/guide/extras/composition-api-faq.html
 - **Aha Programming** - Avoid Hasty abstractions. A bit of duplication is fine. Optimizing code for change. https://kentcdodds.com/blog/aha-programming/
 - Inspiration comes from **Bootstrap**. If on doubt from many valid patterns, let's take inspiration
   from https://getbootstrap.com 
-- Conventional commits https://www.conventionalcommits.org/en/v1.0.0/
+
 
 
 ### Every styled element needs to be classnamed
@@ -84,9 +86,9 @@ with better BEM naming or componentize one level more.
 
 ```
 
-### Do not try to reflect structure nesting in naming
+### Do not reflect structure nesting in naming
 
-The `element` part of naming should be as flat  as possible. Avoid unnecessary dependant naming
+The `element` part of the naming should be as flat as possible. Avoid unnecessary dependent naming
 
 **❌ Bad:**
 
@@ -107,26 +109,6 @@ The `element` part of naming should be as flat  as possible. Avoid unnecessary d
         <a class="user__link"/>
     </li>
 </ul>
-
-```
-
-### Come up with valid BEM naming
-
-If you struggle to come up with naming – it’s mostly a symptom of poor componentization. Good opportunity to make new
-component.
-
-**❌ Bad:**
-
-```html
-<!-- In context of Tabs component --!>
-<div :class="tabs__content__icon--disabled"/>
-```
-
-**✔️ Good:**
-
-```html
-<!-- New component TabsIcon inside Tabs --!>
-<div :class="tabs-icon--disabled"/>
 
 ```
 
@@ -151,59 +133,11 @@ If sizing run out of scale of 5 levels - use just numbers `-1`, `-2`, ...
 <button class="button button--xl"/
 ```
 
-### Use negative classnaming
-
-When creating component with binary state (eg: `hidden` / `visible`), use negative classname or attribute for hiding.
-Then the default state, without any name, will be the visible state.
-
-As from HTML standards some of the elements has `hidden` od `disabled` attribute. Developer expects that when they
-declare HTML element or component in its simplest form, it will be present on screen. No need to declare anything extra
-to make it working.
-
-**❌ Bad:**
-
-```html
-<div :class="tabs-details-item tabs-details-item--disabled"/>
-```
-
-**✔️ Good:**
-
-```html
-<div :class="tabs-details-item tabs-details-item--enabled"/>
-
-```
-
-
-### Use plenty of classnames
-
-No need to save on amount of classnames. On this place we can be wasteful with names. One classname should do less
-things possible.
-
-**❌ Bad:**
-
-```html
-<button class="dialogue-element__delete-action--draggable"/>
-
-<styles>
-    .dialogue-element__delete-action--draggable {}
-</style>
-```
-
-**✔️ Good:**
-
-```vue
-<div class="dialogue-element__action dialogue-element__action--delete dialogue-element__action--draggable">
-
-<style>
-.dialogue-element__action {}
-.dialogue-element__action--delete{}
-.dialogue-element__action--draggable {}
-</style>
-```
 
 ### No names shortening
 
-If there is no technical limitation, use full names to avoid mental mapping.
+If there is no technical limitation - use full names to avoid mental mapping.
+Exception could be widely domain-known shorthand(such as: tx)
 
 **❌ Bad:**
 
@@ -290,7 +224,7 @@ If you wanna play nice do some Enter paddings .]
 
 ### Good naming suggestion
 
-The intention of these suggestions are consistency and avoiding pitfalls.
+The intention of these suggestions is consistency and avoiding pitfalls.
 
 Use `body` over `content`. Means the same, but `body` is extensible to accommodate with headers and footers.
 
@@ -343,8 +277,8 @@ Container for buttons or action elements is called `controls`
 
 ### Not recommended words for naming
 
-Here are some common mistakes when naming variables or functions and some suggestions how to fix them.
-These examples may be confusing, too general, quickly goes to conflict or express f subjective evaluation.
+Here are some common mistakes when naming variables or functions and some suggestions on how to fix them.
+These examples may be confusing, too general, quickly goes into conflict, or express f subjective evaluation.
 There may be cases where these would be valid of course
 
 ```
@@ -356,7 +290,7 @@ info -> description
 ```
 
 ```
-type -> variation
+type -> variant
 type -> [whatever else more specific]Type
 ```
 
@@ -367,7 +301,6 @@ item -> [whatever else more specific]Item
 
 ```
 value -> formattedValue
-value -> propValue
 ```
 
 ```
@@ -377,6 +310,7 @@ result -> response -> [whatever else more specific]
 ```
 text -> heading
 text -> paragraph
+text -> description
 text -> [whatever else more specific]Text
 ```
 
@@ -462,10 +396,10 @@ This is a self-imposed rule, but its nothing against Vue styleguide.
 ```
 
 
-### Less logic in template
+### Less logic in the template
 
-Keep template part free from logic. Nice place to accommodate logic is in `computed` block. If the condition should be
-composite of 2 or more conditions, extract them to `computed`. New name of computed condition should reflect what UI is
+Keep the template part free from logic. A nice place to accommodate logic is in `computed` block. If the condition should be
+a composite of 2 or more conditions, extract them to `computed`. The new name of the computed condition should reflect what UI is
 doing.
 
 **❌ Bad:**
@@ -495,16 +429,6 @@ computed: {
 
 ```
 
-
-### Abstracting for styles is not recommended
-
-Component isolation sometimes means styles duplication in nature of this concept. Let's use abstraction for styling, only
-if it saves huge amount of styles. Making abstraction only because visual closeness and save few lines of code
-does not often pays off
-
-There are some other ways around which needs to be discussed carefully and tried per case (mixin/include, global
-stylesheet, not scoped styles, utility class)
-
 ## Components naming
 
 Components are written inPascalCase, minimum 2 words.
@@ -522,10 +446,37 @@ LayoutLogin.vue
 **✔️ Good:**
 
 ```
-ComingSoon.vue
 LoginLayout.vue
 ChatForm.vue
 BotCard.vue
 DialogueActionMenu.vue
 TrainingButton.vue
+```
+
+
+
+## Pinia
+
+### Prefix unadapted data
+ 
+`raw` as an input for data manipulation (getter) we need to somehow manipulate. 
+
+
+
+
+**❌ Bad:**
+
+```
+ const details = ref(null)
+
+ const detailsFomatted = computed(() => adaptDetails(details .value)
+
+```
+
+**✔️ Good:**
+
+```
+ const rawDetails = ref(null)
+
+ const details = computed(() => adaptDetails(rawDetails.value)
 ```
